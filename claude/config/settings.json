@@ -110,7 +110,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "opus",
+  "model": "sonnet",
   "fallbackModel": [
     "claude-opus-5"
   ],
@@ -141,6 +141,7 @@
   },
   "effortLevel": "low",
   "tui": "fullscreen",
+  "autoMemoryEnabled": false,
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
   "theme": "dark",
@@ -190,6 +191,5 @@
     "~/.dotfiles",
     "~/wc/**",
     "/workspace/**"
-  ],
-  "autoMemoryEnabled": false
+  ]
 }
