@@ -37,3 +37,12 @@ echo "  ✓ $(rustc --version 2>/dev/null || echo 'rustc not found')"
 echo "  ✓ $(cargo --version 2>/dev/null || echo 'cargo not found')"
 echo "  ✓ CARGO_HOME  = $CARGO_HOME"
 echo "  ✓ RUSTUP_HOME = $RUSTUP_HOME"
+
+# Mermaid -> SVG renderer without a browser (used to render docs diagrams).
+# Goes through the sluis registry mirror: fails until ttf-parser is released
+# there, so a failure only warns.
+if ! command -v mmdr &>/dev/null; then
+    echo "  Installing mmdr (mermaid-rs-renderer)..."
+    cargo install mermaid-rs-renderer \
+        || echo "  ⚠ mmdr install failed (sluis may not have released ttf-parser yet)"
+fi
