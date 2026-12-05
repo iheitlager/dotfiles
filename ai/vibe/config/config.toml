@@ -2,6 +2,10 @@ theme = "catppuccin-mocha"
 applied_migrations = [
     "bash_read_only_defaults_v1",
 ]
+models = [
+    { thinking = "high", alias = "glm-5-3" },
+]
+active_model = "glm-5-3"
 
 [tools.bash]
 allowlist = [
