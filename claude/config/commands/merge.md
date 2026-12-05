@@ -228,6 +228,14 @@ git push
 longer apply. Go back to the wait loop in step 2 against the new head. Without CI, rerun the
 local gate. Only then continue to step 4.
 
+**Keep CI to one run per PR.** When the PR branch is not pushed yet (or only the PR's own
+commits are), make the release commit locally and push it **together** with the change, so CI
+runs once on the final head. Don't push the change first and the release commit after: that
+doubles every workflow. Also don't put `[skip ci]` (or `[ci skip]`, `[no ci]`, `[skip actions]`)
+in the release commit message: it suppresses tag-push workflows too (tested: a tag on a
+`[skip ci]` commit did not trigger its workflow), so `release.yml` would skip the release build
+and publish. If a push already happened, don't force-push just to fold the commits.
+
 ### 4. Detect Linked Issues
 
 **GitHub:**
