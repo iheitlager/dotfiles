@@ -19,3 +19,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.egg-info/
+
+# Claude Code skills trash
+claude/config/skills/.trash/
