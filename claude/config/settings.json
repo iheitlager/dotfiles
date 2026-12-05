@@ -1,7 +1,10 @@
 {
+  "promptCacheTtl": "1h",
+  "idleCompaction": true,
   "env": {
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
-    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "18"
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "18",
+    "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS": "100000"
   },
   "permissions": {
     "allow": [
