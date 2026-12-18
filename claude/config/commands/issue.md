@@ -1,3 +1,6 @@
+---
+model: sonnet
+---
 List and manage issues (GitHub or GitLab) for the current repository.
 
 ## Usage

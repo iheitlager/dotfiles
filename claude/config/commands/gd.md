@@ -1,3 +1,6 @@
+---
+model: haiku
+---
 Explain the current git diff in plain language.
 
 ## Usage

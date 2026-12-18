@@ -1,10 +1,14 @@
+---
+model: sonnet
+---
 Take ownership of an issue (GitHub or GitLab) and begin implementation.
 
 ## Usage
 
 ```
-/take #123  Take and implement directly
-/take       Show suggested issues to take
+/take #123          Take and implement directly
+/take #123 --deep   Escalate implementation to opus (Deep Mode)
+/take               Show suggested issues to take
 ```
 
 **Epic detection:** If the issue has the `epic` label or links to sub-issues, `/take` automatically enters Epic Mode — one branch, one PR, one commit per sub-ticket.
@@ -149,6 +153,32 @@ The research phase is delegated to an Explore agent, while judgment and implemen
 ### Direct Mode (default)
 
 For single-agent work. You take the issue and implement it yourself.
+
+### Deep Mode (`--deep`)
+
+`--deep` escalates the heavy phases to stronger models while judgment and verification stay interactive on the pane model.
+
+**Research (step 2):** spawn the Explore agent as usual, plus a **second Explore pass** for risks and edge cases — concurrency, error paths, backward compatibility, security-sensitive call sites.
+
+**Implementation (step 5, and per-sub-ticket in Epic Mode):** delegate to a general-purpose subagent spawned with `model: opus`:
+
+```
+Task tool:
+  subagent_type: general-purpose
+  model: opus
+  prompt: |
+    Implement issue #N on branch <branch>.
+
+    Issue body: <verbatim>
+    Implementation plan: <verbatim from step 4>
+    Prompt contract (if present): <verbatim>
+    Failure conditions: <verbatim checklist>
+    Test plan: <verbatim>
+```
+
+The subagent inherits nothing from this conversation — its prompt must contain the issue body, the verbatim plan, and the failure conditions. A vague spawn prompt is the classic failure mode.
+
+**Not delegated:** the diff review, the mandatory test pass (step 6), and the interactive checkpoints stay in the main conversation. Deep mode escalates code-writing, not judgment.
 
 ### Epic Mode (auto-detected)
 

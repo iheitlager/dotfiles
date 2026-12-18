@@ -1,3 +1,6 @@
+---
+model: sonnet
+---
 Audit the Claude Code permission surface for secret-exfiltration risk and propose hardening.
 
 ## Usage

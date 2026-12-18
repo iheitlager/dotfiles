@@ -47,9 +47,8 @@ glab api projects/:id/merge_requests/$MR \
   | jq '{iid, title, source_branch, target_branch, draft, has_conflicts, detailed_merge_status, sha}'
 ```
 
-**No PR/MR for the branch?** Stop and say so: `/pr` creates it. Don't open one silently here.
-Exception: when the user explicitly asked for "/pr and /merge" in one go, create it first,
-with a `<!-- changelog -->` block (see `/pr`).
+**No PR/MR for the branch?** Run `/pr` (Skill tool) to create it, with its
+`<!-- changelog -->` block, then continue here. `/merge` never writes a PR body itself.
 
 **Nothing to merge?** If the branch is `main` with no commits ahead of `origin/main`, stop and report.
 
@@ -180,7 +179,10 @@ glab api projects/:id/merge_requests/$MR | jq -r .description \
   | sed -n '/<!-- changelog -->/,/<!-- \/changelog -->/p' | sed '1d;$d'
 ```
 
-If the block is missing or empty, stop and ask. Don't invent an entry.
+If the block is missing or empty (a PR opened without `/pr`), run `/pr` (Skill tool) on the
+current branch: with a PR already open it refreshes the body and fills the block from the
+diff and commits. Re-read the block, show the entry to the user once, then continue. If `/pr`
+still leaves it empty, stop and ask. Don't invent an entry here.
 Add it to `CHANGELOG.md` as a new `## [X.Y.Z] - YYYY-MM-DD` section.
 
 Files to update, by project type:
@@ -379,7 +381,7 @@ No changes made. Run without --dry-run to execute.
 
 ## Edge Cases
 
-**No PR/MR exists for the branch:** stop and point to `/pr`, unless the user asked for both.
+**No PR/MR exists for the branch:** run `/pr` first (see step 1), then continue.
 
 **Local branch has unpushed commits:** warn and ask before deleting.
 

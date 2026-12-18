@@ -1,6 +1,4 @@
 {
-  "promptCacheTtl": "1h",
-  "idleCompaction": true,
   "env": {
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "18",
@@ -142,12 +140,14 @@
       }
     }
   },
+  "promptCacheTtl": "1h",
   "effortLevel": "low",
   "tui": "fullscreen",
   "autoMemoryEnabled": false,
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
   "theme": "dark",
+  "idleCompaction": true,
   "teammateMode": "tmux",
   "skipAutoPermissionPrompt": true,
   "autoMode": {

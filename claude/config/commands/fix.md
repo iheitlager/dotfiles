@@ -1,3 +1,6 @@
+---
+model: sonnet
+---
 Help fix an error or problem.
 
 In the workflow `/review → /pr → /fix → /merge`, this step addresses review findings with a plan-first approach.

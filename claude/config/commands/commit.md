@@ -1,3 +1,6 @@
+---
+model: haiku
+---
 Look at the staged changes (git diff --cached) and write a conventional commit message.
 
 ## Usage

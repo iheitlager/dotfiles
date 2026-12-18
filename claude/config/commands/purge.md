@@ -1,5 +1,5 @@
 ---
-model: claude-haiku-4-5-20251001
+model: haiku
 ---
 
 Clean up merged git branches (both local and remote), then sync all worktrees and main with origin.

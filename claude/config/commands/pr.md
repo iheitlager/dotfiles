@@ -63,7 +63,9 @@ fi
 Also check, and warn:
 - **Uncommitted changes** (`git status --short`): commit or stash first.
 - **Branch not pushed** (`git log origin/$BRANCH..HEAD`, or no upstream): push with `git push -u origin "$BRANCH"`. Never force-push without asking.
-- **A PR already exists for this branch:** show it instead of creating a second one.
+- **A PR already exists for this branch:** don't create a second one. Show it, and if its
+  body lacks a filled `<!-- changelog -->` block (or `/merge` called you for that), update the
+  body in place (`gh pr edit` / `glab mr update`), keeping the rest and adding the block.
   - GitHub: `gh pr view 2>/dev/null`
   - GitLab: `glab mr list --source-branch "$BRANCH"`
 - **The project gate fails** (`make check`, or `cargo test` / `uv run pytest` plus lint): say so in the body, or fix it first.
