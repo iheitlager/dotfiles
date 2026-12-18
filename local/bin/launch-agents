@@ -4,9 +4,16 @@
 
 
 # launch-agents
-# Version: 0.11.0
+# Version: 0.13.0
 #
 # Changelog:
+# 0.13.0 Never write AGENTS.md in worktrees (projects own it); agent identity/
+#       workflow moved to $SHARED_CONTEXT/agents/agent-N.md, injected via
+#       --append-system-prompt (claude) or config "instructions" (opencode);
+#       dropped ensure_gitignore_agents (.gitignore no longer mutated)
+# 0.12.0 Default pane model: haiku (commands steer their own model via frontmatter);
+#       opencode default OPENCODE_MODEL → mistral/zai-glm-5-3-flash;
+#       fix --opus being silently ignored for -n 2
 # 0.11.0 Add --vibe/-m: run vibe instead of claude (model from ~/.vibe/config.toml);
 #       pre-trusts worktree dirs (AGENTS.md is trustable content for vibe)
 # 0.10.1 opencode v2 dropped --model on the TUI: select model via OPENCODE_CONFIG + --standalone
@@ -92,7 +99,7 @@ VERBOSE=false
 EQUAL_DISTRIBUTION=false
 OPUS_MODE=false
 OPENCODE_MODE=false
-OPENCODE_MODEL="${OPENCODE_MODEL:-mistral/zai-glm-5-3}"
+OPENCODE_MODEL="${OPENCODE_MODEL:-mistral/zai-glm-5-3-flash}"
 VIBE_MODE=false
 CLASSIC_MODE=false
 MAIN_WINDOW=false
@@ -103,13 +110,21 @@ ALLOWED_TOOLS=''
 
 # opencode v2's TUI has no --model flag. Write a one-key config file and point
 # OPENCODE_CONFIG at it; --standalone is required because the shared background
-# service does not see the pane's environment.
+# service does not see the pane's environment. For swarm agents (optional second
+# arg), inject the agent identity file via "instructions" — loaded alongside
+# AGENTS.md, never instead of it.
 opencode_cmd() {
     local model="$1"
+    local agent="$2"
     local dir="${XDG_CACHE_HOME:-$HOME/.cache}/launch-agents"
-    local cfg="$dir/opencode-${model//\//_}.json"
+    local cfg="$dir/opencode-${model//\//_}${agent:+-$agent}.json"
     mkdir -p "$dir"
-    printf '{"model":"%s"}\n' "$model" > "$cfg"
+    if [[ -n "$agent" ]]; then
+        printf '{"model":"%s","instructions":["%s/agents/%s.md"]}\n' \
+            "$model" "$SHARED_CONTEXT" "$agent" > "$cfg"
+    else
+        printf '{"model":"%s"}\n' "$model" > "$cfg"
+    fi
     echo "OPENCODE_CONFIG='$cfg' opencode --standalone"
 }
 
@@ -230,7 +245,7 @@ Commands:
 Options:
     -n COUNT           Number of agents: 1, 2, 3, 4, or 6 (default: 2)
 -c, --classic      Use classic multi-pane layout (all agents in one window)
-    -o, --opencode     Run opencode instead of claude (default mistral/zai-glm-5-3; override with OPENCODE_MODEL)
+    -o, --opencode     Run opencode instead of claude (default mistral/zai-glm-5-3-flash; override with OPENCODE_MODEL)
     -m, --vibe         Run vibe instead of claude (model from ~/.vibe/config.toml)
     --opus             Use opus-based model distribution (default: all sonnet)
     --equal            For n=6, use equal distribution (Option 5) instead of default
@@ -253,7 +268,7 @@ Layouts (--classic / -c):
     6 agents        agents: agent-1/2 │ agent-3/4 │ agent-5/6   +  shell-1..6
 
 Clients & Models:
-    claude          sonnet (default), opus with --opus flag
+    claude          haiku (default; commands steer their own model), opus with --opus flag
     copilot         5.1-codex (agents 5-6 with n=6)
     gemini          gemini-pro (agent 6 with n=6)
 
@@ -333,11 +348,8 @@ get_model() {
         return
     fi
 
-    # Claude models: default is sonnet; --opus enables opus for larger configs
-    if [[ "$count" -eq 2 ]]; then
-        echo "sonnet"
-        return
-    fi
+    # Claude models: default is haiku (commands steer their own model); --opus
+    # enables the opus-based distribution
     if [[ "$OPUS_MODE" == true ]]; then
         case $count in
             2)
@@ -371,8 +383,8 @@ get_model() {
                 ;;
         esac
     else
-        # Default: all claude agents use sonnet
-        echo "sonnet"
+        # Default: all claude agents use haiku (commands steer their own model)
+        echo "haiku"
     fi
 }
 
@@ -488,21 +500,6 @@ setup_worktree() {
     fi
 }
 
-ensure_gitignore_agents() {
-    # Ensure AGENTS.md is in .gitignore (called once during setup)
-    pushd "$REPO_ROOT" > /dev/null
-    if [[ ! -f .gitignore ]]; then
-        echo "AGENTS.md" > .gitignore
-        git add .gitignore
-        git commit -m "chore: add .gitignore with AGENTS.md"
-    elif ! grep -q "^AGENTS.md$" .gitignore; then
-        echo "AGENTS.md" >> .gitignore
-        git add .gitignore
-        git commit -m "chore: ignore AGENTS.md" || true
-    fi
-    popd > /dev/null
-}
-
 setup_shared_state() {
     mkdir -p "$SHARED_CONTEXT/jobs/pending"
     mkdir -p "$SHARED_CONTEXT/jobs/active"
@@ -516,9 +513,6 @@ setup_shared_state() {
         echo "" >> "$SHARED_CONTEXT/events.log"
     fi
 
-    # Ensure AGENTS.md is gitignored
-    ensure_gitignore_agents
-
     echo -e "${GREEN}✓${NC} Shared state ready"
 }
 
@@ -526,11 +520,14 @@ create_agent_instructions() {
     local agent=$1
     local client=$2
     local model=$3
-    local worktree_path="$WORKTREE_ROOT/agent-$agent"
+    local instructions="$SHARED_CONTEXT/agents/agent-$agent.md"
 
-    # Always write to AGENTS.md - injected via --append-system-prompt for Claude
-    # CLAUDE.md in repo root remains for project-specific instructions
-    cat > "$worktree_path/AGENTS.md" << EOF
+    # NEVER write AGENTS.md in the worktree: projects own that file. Agent
+    # identity/workflow lives in shared state (outside the repo); clients are
+    # pointed at it dynamically — claude via --append-system-prompt, opencode
+    # via config "instructions" (see opencode_cmd).
+    mkdir -p "$SHARED_CONTEXT/agents"
+    cat > "$instructions" << EOF
 # Agent Instructions
 
 You are agent-$agent running $model (via $client) for project: $REPO_NAME
@@ -540,7 +537,7 @@ You are agent-$agent running $model (via $client) for project: $REPO_NAME
 - Agent ID: agent-$agent
 - Client: $client
 - Model: $model
-- Worktree: $worktree_path
+- Worktree: $WORKTREE_ROOT/agent-$agent
 
 ## Git Workflow
 
@@ -579,16 +576,18 @@ _start_agent_pane() {
             tmux send-keys -t "$target" "export CLAUDE_AUTO_APPROVE_FOLDERS=true" C-m
             tmux send-keys -t "$target" "clear" C-m
             debug "tmux send-keys -t $target 'claude --model $model ...' C-m"
-            # Short argv only — full instructions live in AGENTS.md (read on demand).
-            # Long --append-system-prompt text creates \012 escapes in pane commands
+            # Short argv only — full instructions live in shared state
+            # ($SHARED_CONTEXT/agents/agent-N.md, read on demand). Long
+            # --append-system-prompt text creates \012 escapes in pane commands
             # that compound exponentially via tmux's args_escape on hook passes.
-            tmux send-keys -t "$target" "claude --model $model --add-dir . --append-system-prompt 'Agent agent-$agent ($client/$model) for $REPO_NAME. Branch: agent-$agent. Read AGENTS.md for workflow.' $SKIP_PERMISSIONS $ALLOWED_TOOLS" C-m
+            tmux send-keys -t "$target" "claude --model $model --add-dir . --append-system-prompt 'Agent agent-$agent ($client/$model) for $REPO_NAME. Branch: agent-$agent. Read $SHARED_CONTEXT/agents/agent-$agent.md for workflow.' $SKIP_PERMISSIONS $ALLOWED_TOOLS" C-m
             ;;
         opencode)
             tmux send-keys -t "$target" "clear" C-m
-            debug "tmux send-keys -t $target '$(opencode_cmd "$model")' C-m"
-            # opencode reads AGENTS.md from the worktree natively; no system-prompt flag needed.
-            tmux send-keys -t "$target" "$(opencode_cmd "$model")" C-m
+            debug "tmux send-keys -t $target '$(opencode_cmd "$model" "agent-$agent")' C-m"
+            # opencode reads the project's AGENTS.md natively; the agent
+            # identity file is injected via config "instructions".
+            tmux send-keys -t "$target" "$(opencode_cmd "$model" "agent-$agent")" C-m
             ;;
         vibe)
             trust_vibe_dir "$WORKTREE_ROOT/agent-$agent"
@@ -780,7 +779,7 @@ cmd_workspace() {
     tmux send-keys -t "$ws_session:workspace.1" "clear" C-m
 
     # Start claude on the left pane — short argv only (see _start_agent_pane comment)
-    local ws_model="sonnet"
+    local ws_model="haiku"
     [[ "$OPUS_MODE" == true ]] && ws_model="opus"
 
     if [[ "$OPENCODE_MODE" == true ]]; then
