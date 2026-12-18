@@ -3,6 +3,7 @@ claude/config/settings.local.json
 claude/config/oauth-credentials.json
 containers/**/.claude-oauth-creds.json
 ai/opencode/config/service.json
+ai/vibe/config/
 .DS_Store
 .netrwhist
 AGENTS.md
