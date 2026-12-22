@@ -1,16 +1,46 @@
 ---
-description: Take ownership of a GitHub issue and begin implementation.
+description: Take ownership of an issue (GitHub or GitLab) and begin implementation. Research goes to the explore subagent, judgment stays interactive; --deep escalates implementation to a stronger model.
 ---
-Take ownership of a GitHub issue and begin implementation.
+Take ownership of an issue (GitHub or GitLab) and begin implementation.
 
 ## Usage
 
 ```
-/take #123  Take and implement directly
-/take       Show suggested issues to take
+/take #123          Take and implement directly
+/take #123 --deep   Escalate implementation to a stronger model (Deep Mode)
+/take               Show suggested issues to take
 ```
 
 **Epic detection:** If the issue has the `epic` label or links to sub-issues, `/take` automatically enters Epic Mode — one branch, one PR, one commit per sub-ticket.
+
+## Detect the Forge (all modes)
+
+```bash
+HOST=$(git remote get-url origin | sed -E 's#^[a-z+]+://##; s#^[^@/]*@##; s#[:/].*##')
+case "$HOST" in
+  github.com) FORGE=github ;;
+  *) glab auth status --hostname "$HOST" >/dev/null 2>&1 && FORGE=gitlab || FORGE=unknown ;;
+esac
+echo "$HOST → $FORGE"
+```
+
+- `github` → use `gh` as written below. `gitlab` → translate with the table. `unknown` → stop and ask.
+- GitLab behind a network allow-list returns **HTTP 403 with an HTML page** ("Access to Gitlab
+  is not allowed from your IP-address"). Stop and ask the user to connect the VPN.
+- On GitLab, issues are `#N` and merge requests are `!N`; say "MR", not "PR".
+
+| GitHub (`gh`) | GitLab (`glab`) |
+|---|---|
+| `gh issue list [--search S]` | `glab issue list [--search S]` |
+| `gh issue view N [--json ...]` | `glab issue view N [-F json] [--comments]` |
+| `gh issue create --title T --body B` | `glab issue create --title T --description B` |
+| `gh issue close N -c MSG` | `glab issue note N -m MSG && glab issue close N` |
+| `gh pr view [N] --json ...` | `glab mr view [N] -F json` |
+| `gh pr diff [N]` | `glab mr diff [N] --raw` |
+| `gh pr create --title T --body B` | `glab mr create --title T --description B` |
+| `gh pr comment N --body B` | `glab mr note create N -m B` |
+
+---
 
 ## Pre-flight Checks (MANDATORY)
 
@@ -124,6 +154,32 @@ The research phase is delegated to an Explore agent, while judgment and implemen
 
 For single-agent work. You take the issue and implement it yourself.
 
+### Deep Mode (`--deep`)
+
+`--deep` escalates the heavy phases to stronger models while judgment and verification stay interactive on the pane model.
+
+**Research (step 2):** spawn the Explore agent as usual, plus a **second Explore pass** for risks and edge cases — concurrency, error paths, backward compatibility, security-sensitive call sites.
+
+**Implementation (step 5, and per-sub-ticket in Epic Mode):** delegate to a general-purpose subagent on the strongest model configured — `agent: general`, and pass `model` only after looking the ID up with the models tool (never guess a provider/model ID):
+
+```
+subagent tool:
+  agent: general
+  model: <the strongest configured coding model, looked up>
+  prompt: |
+    Implement issue #N on branch <branch>.
+
+    Issue body: <verbatim>
+    Implementation plan: <verbatim from step 4>
+    Prompt contract (if present): <verbatim>
+    Failure conditions: <verbatim checklist>
+    Test plan: <verbatim>
+```
+
+The subagent inherits nothing from this conversation — its prompt must contain the issue body, the verbatim plan, and the failure conditions. A vague spawn prompt is the classic failure mode.
+
+**Not delegated:** the diff review, the mandatory test pass (step 6), and the interactive checkpoints stay in the main conversation. Deep mode escalates code-writing, not judgment.
+
 ### Epic Mode (auto-detected)
 
 For issues labeled `epic` or that have sub-issues. One branch, one PR, one commit per sub-ticket.
@@ -150,12 +206,13 @@ Read the full issue including comments and linked discussions.
 
 ### 2. Research via Agent
 
-Delegate to the built-in `explore` subagent (invoke with `@explore`) to understand the codebase context. Give it this prompt:
+Spawn an Explore agent to understand the codebase context:
 
 ```
-@explore
+subagent tool:
+  agent: explore
   prompt: |
-    Research context for implementing GitHub issue #N:
+    Research context for implementing issue #N:
 
     Issue summary: <paste issue title and key details>
 
