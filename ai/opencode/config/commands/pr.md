@@ -1,5 +1,6 @@
 ---
 description: Create and document a pull request (GitHub) or merge request (GitLab). In the workflow /review → /pr → /fix → /merge, this step creates the PR, fills the changelog block /merge consumes, and records review findings in the body.
+model: mistral/zai-glm-5-3-flash
 ---
 Create and document a pull request (GitHub) or merge request (GitLab). In the workflow
 `/review → /pr → /fix → /merge`, this step creates the PR and records review findings in the

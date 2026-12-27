@@ -1,5 +1,6 @@
 ---
 description: Help fix an error or problem.
+model: mistral/zai-glm-5-4
 ---
 Help fix an error or problem.
 

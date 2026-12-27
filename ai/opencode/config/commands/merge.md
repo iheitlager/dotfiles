@@ -1,5 +1,6 @@
 ---
 description: Merge a pull request (GitHub) or merge request (GitLab) after review findings have been documented and fixed. Runs the release bump and changelog from the PR body's changelog block.
+model: mistral/zai-glm-5-3-flash
 ---
 Merge a pull request (GitHub) or merge request (GitLab) after review findings have been documented and fixed.
 

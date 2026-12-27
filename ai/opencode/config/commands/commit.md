@@ -1,5 +1,6 @@
 ---
 description: Look at the staged changes (git diff --cached) and write a conventional commit message.
+model: mistral/zai-glm-5-3-flash
 ---
 Look at the staged changes (git diff --cached) and write a conventional commit message.
 

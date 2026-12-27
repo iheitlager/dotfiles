@@ -1,5 +1,6 @@
 ---
 description: "Validate codebase health: link checking, drift detection, gap analysis, test cleanup, and conformance scoring."
+model: mistral/zai-glm-5-4
 ---
 Validate codebase health: link checking, drift detection, gap analysis, test cleanup, and conformance scoring.
 

@@ -1,5 +1,6 @@
 ---
 description: Take ownership of an issue (GitHub or GitLab) and begin implementation. Research goes to the explore subagent, judgment stays interactive; --deep escalates implementation to a stronger model.
+model: mistral/zai-glm-5-4
 ---
 Take ownership of an issue (GitHub or GitLab) and begin implementation.
 

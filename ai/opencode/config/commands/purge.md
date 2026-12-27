@@ -1,5 +1,6 @@
 ---
 description: Clean up merged git branches (both local and remote), then sync all worktrees and main with origin.
+model: mistral/zai-glm-5-3-flash
 ---
 Clean up merged git branches (both local and remote), then sync all worktrees and main with origin.
 

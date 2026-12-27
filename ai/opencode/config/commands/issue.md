@@ -1,5 +1,6 @@
 ---
 description: List and manage issues (GitHub or GitLab) for the current repository.
+model: mistral/zai-glm-5-4
 ---
 List and manage issues (GitHub or GitLab) for the current repository.
 

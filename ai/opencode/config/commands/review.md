@@ -1,5 +1,6 @@
 ---
 description: Review a pull request using specialized agents. In the workflow `/review → /pr → /fix → /merge`, this step generates the findings that get documented in the PR.
+model: mistral/zai-glm-5-4
 ---
 Review a pull request using specialized agents. In the workflow `/review → /pr → /fix → /merge`,
 this step generates the findings that get documented in the PR.
