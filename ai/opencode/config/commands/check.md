@@ -1,5 +1,6 @@
 ---
 description: Run code quality checks (linting, type checking, formatting) and interpret results.
+model: mistral/zai-glm-5-3-flash
 ---
 Run code quality checks (linting, type checking, formatting) and interpret results.
 

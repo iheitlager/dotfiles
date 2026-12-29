@@ -1,5 +1,6 @@
 ---
 description: Validate version consistency and release readiness across the project.
+model: mistral/zai-glm-5-3-flash
 ---
 Validate version consistency and release readiness across the project.
 
